@@ -26,7 +26,7 @@ A modern, responsive web portal for the Municipal Zoning Office built with **Rea
    ```bash
    cp .env.example .env
    ```
-   Fill in `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` from your Supabase project's **Settings → API**. Never commit `.env` or add `service_role` keys.
+   Fill in `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` from your Supabase project's **Settings → API Keys**. Use the URL as plain text (for example, `https://your-project.supabase.co`), not as a Markdown link. Never commit `.env` or add `service_role` keys.
 
 3. **Start the development server**:
    ```bash
@@ -65,7 +65,9 @@ The repository includes `.github/workflows/deploy.yml` configured for GitHub Pag
 2. In your GitHub repository, open **Settings → Pages** and set **Source** to **GitHub Actions**.
 3. Open **Settings → Secrets and variables → Actions** and add repository secrets:
    - `VITE_SUPABASE_URL`
-   - `VITE_SUPABASE_ANON_KEY`
+   - `VITE_SUPABASE_PUBLISHABLE_KEY`
+
+   These can be added as either Actions secrets or Actions variables. The workflow also accepts the legacy `VITE_SUPABASE_ANON_KEY` name.
 4. Push any commit to `main` (or run the workflow manually from the **Actions** tab) to build and publish to `https://<your-org-or-user>.github.io/<repo-name>/`.
 
 ---

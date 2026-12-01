@@ -206,7 +206,7 @@ export default function ApplicationForm({ initialService = '', feeRules }) {
             <p className="mt-0.5 text-xs text-amber-900">
               Form validation and fee estimation work locally, while live submission and document
               uploads require configuring <code>VITE_SUPABASE_URL</code> and{' '}
-              <code>VITE_SUPABASE_ANON_KEY</code> in your <code>.env</code> file.
+              <code>VITE_SUPABASE_PUBLISHABLE_KEY</code> in your <code>.env</code> file.
             </p>
           </div>
         </div>

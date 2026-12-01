@@ -12,5 +12,5 @@
      insert into public.profiles (id, full_name, email, role)
      values ('USER_UUID_HERE', 'Municipal Zoning Administrator', 'admin@example.gov.ph', 'Administrator');
      ```
-6. Copy `.env.example` to `.env` in the project root and paste your **Project URL** (`VITE_SUPABASE_URL`) and **anon public key** (`VITE_SUPABASE_ANON_KEY`).
+6. Copy `.env.example` to `.env` in the project root and paste your **Project URL** (`VITE_SUPABASE_URL`) and **publishable key** (`VITE_SUPABASE_PUBLISHABLE_KEY`) from **Settings → API Keys**. Use the URL as plain text, not as a Markdown link.
    - **Never** put the `service_role` key in `.env` or any frontend file.

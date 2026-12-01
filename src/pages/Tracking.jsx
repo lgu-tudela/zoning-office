@@ -69,7 +69,7 @@ export default function Tracking() {
           <AlertCircle className="h-4 w-4 shrink-0 text-amber-700 mt-0.5" aria-hidden="true" />
           <span>
             Live application tracking requires configuring Supabase (<code>VITE_SUPABASE_URL</code>{' '}
-            and <code>VITE_SUPABASE_ANON_KEY</code>) in your <code>.env</code> file.
+            and <code>VITE_SUPABASE_PUBLISHABLE_KEY</code>) in your <code>.env</code> file.
           </span>
         </div>
       )}

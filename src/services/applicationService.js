@@ -10,7 +10,7 @@ const STORAGE_BUCKET = 'application-documents';
 export async function submitApplication(formData, filesByType, onProgress) {
   if (!isSupabaseConfigured || !supabase) {
     throw new Error(
-      'Online submission requires a configured Supabase backend (.env with VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY).'
+      'Online submission requires a configured Supabase backend (.env with VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY).'
     );
   }
 
@@ -97,7 +97,7 @@ export async function submitApplication(formData, filesByType, onProgress) {
 export async function trackApplication(referenceNumber, email) {
   if (!isSupabaseConfigured || !supabase) {
     throw new Error(
-      'Application tracking requires a configured Supabase backend (.env with VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY).'
+      'Application tracking requires a configured Supabase backend (.env with VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY).'
     );
   }
 
