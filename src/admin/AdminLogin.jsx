@@ -92,7 +92,7 @@ export default function AdminLogin() {
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="staff@tudela-lgu.example.gov.ph"
+              placeholder="example@gmail.com"
               required
             />
             <FormInput
