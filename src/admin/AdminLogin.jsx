@@ -87,7 +87,7 @@ export default function AdminLogin() {
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <FormInput
-              label="Staff Email"
+              label="Email"
               name="admin_email"
               type="email"
               value={email}
