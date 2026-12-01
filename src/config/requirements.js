@@ -1,0 +1,85 @@
+/**
+ * Initial Zoning / Locational Clearance requirements checklist.
+ * Configurable via the Admin Dashboard once Supabase is connected.
+ * Subject to confirmation by the Municipal Zoning Office of Tudela.
+ */
+export const DEFAULT_REQUIREMENTS = [
+  {
+    id: 'req-1',
+    service_id: 'svc-locational-clearance',
+    requirement_name: 'Notarized Application for Location Clearance / Certificate of Zoning (filled-up)',
+    description: 'Completed and duly notarized official application form.',
+    is_required: true,
+    is_active: true,
+    sub_items: [],
+  },
+  {
+    id: 'req-2',
+    service_id: 'svc-locational-clearance',
+    requirement_name: 'Proof of Ownership',
+    description: 'Any valid legal proof of property ownership or authority to use/develop the lot:',
+    is_required: true,
+    is_active: true,
+    sub_items: [
+      'Deed of Sale',
+      'Deed of Absolute Sale',
+      'Deed of Donation',
+      'Certificate of Title',
+      'Tax Declaration',
+      'Contract of Lease',
+      'Authorization / Agreement Letter',
+    ],
+  },
+  {
+    id: 'req-3',
+    service_id: 'svc-locational-clearance',
+    requirement_name: 'Barangay Clearance',
+    description: 'Clearance issued by the Barangay where the property/project is located.',
+    is_required: true,
+    is_active: true,
+    sub_items: [],
+  },
+  {
+    id: 'req-4',
+    service_id: 'svc-locational-clearance',
+    requirement_name: 'Zoning Fee (Official Receipt issued from the MTO)',
+    description: 'Official Receipt issued by the Municipal Treasurer’s Office (MTO) upon assessment.',
+    is_required: true,
+    is_active: true,
+    sub_items: [],
+  },
+  {
+    id: 'req-5',
+    service_id: 'svc-locational-clearance',
+    requirement_name: 'Current Real Estate Tax Receipt / Tax Clearance',
+    description: 'Updated proof of Real Property Tax payment or Tax Clearance.',
+    is_required: true,
+    is_active: true,
+    sub_items: [],
+  },
+  {
+    id: 'req-6',
+    service_id: 'svc-locational-clearance',
+    requirement_name: 'Bill of Materials',
+    description: 'Itemized project cost estimate / Bill of Materials signed by a qualified professional.',
+    is_required: true,
+    is_active: true,
+    sub_items: [],
+  },
+  {
+    id: 'req-7',
+    service_id: 'svc-locational-clearance',
+    requirement_name: 'Architectural Plans / Specifications',
+    description: 'Complete technical drawings and specifications including:',
+    is_required: true,
+    is_active: true,
+    sub_items: [
+      'Vicinity Map',
+      'Perspective',
+      'Site Development Plan',
+      'Floor Plans',
+      'Sections',
+      'Elevations',
+    ],
+  },
+];

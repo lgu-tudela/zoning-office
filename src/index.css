@@ -1,0 +1,39 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-slate-50 text-slate-800 font-sans;
+  }
+
+  h1, h2, h3, h4 {
+    @apply text-slate-900 tracking-tight;
+  }
+}
+
+/* Ensure Leaflet map containers stay cleanly layered below sticky header and modals */
+.leaflet-container {
+  z-index: 10;
+  font-family: inherit;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  .print-only {
+    display: block !important;
+  }
+  body {
+    background: #ffffff !important;
+  }
+  @page {
+    size: A4;
+    margin: 19mm;
+  }
+}
