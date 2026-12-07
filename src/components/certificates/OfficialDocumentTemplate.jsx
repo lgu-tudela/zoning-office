@@ -195,7 +195,7 @@ export default function OfficialDocumentTemplate({ data }) {
       )}
 
       {/* Signatory */}
-      <div className="mt-16 flex justify-end font-sans">
+      <div className="mt-20 flex justify-end font-sans">
         <div className="text-center min-w-[240px]">
           <p className="text-[13.5px] font-bold uppercase tracking-wide">{data.signatoryName}</p>
           <p className="text-[13px] italic">{data.signatoryTitle}</p>
