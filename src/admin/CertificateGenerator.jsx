@@ -127,7 +127,7 @@ export default function CertificateGenerator() {
   };
 
   return (
-    <div className="certificate-generator space-y-6">
+    <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4 no-print">
         <div>
           <h1 className="text-2xl font-bold text-slate-900 flex items-center gap-2">
@@ -150,7 +150,7 @@ export default function CertificateGenerator() {
         <Card className="border-red-200 bg-red-50 text-sm text-red-800 no-print">{loadError}</Card>
       )}
 
-      <div className="certificate-layout grid gap-6 xl:grid-cols-12 items-start">
+      <div className="grid gap-6 xl:grid-cols-12 items-start">
         {/* Editor Controls */}
         <Card className="xl:col-span-5 space-y-4 no-print">
           <div className="flex gap-2 border-b border-slate-100 pb-3">
@@ -380,7 +380,7 @@ export default function CertificateGenerator() {
         </Card>
 
         {/* Live Printable Document Preview */}
-        <div className="certificate-preview xl:col-span-7 overflow-x-auto">
+        <div className="xl:col-span-7 overflow-x-auto">
           <OfficialDocumentTemplate data={docData} />
         </div>
       </div>
