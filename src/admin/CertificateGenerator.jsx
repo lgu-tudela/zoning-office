@@ -110,15 +110,16 @@ export default function CertificateGenerator() {
     loadSavedList();
   }, [loadSavedList]);
 
+  useEffect(() => {
+    if (!appId || !isSupabaseConfigured) return;
+
     async function loadFromApp() {
       try {
-        if (isSupabaseConfigured) {
-          const existing = await fetchCertificateByApplicationId(appId);
-          if (existing) {
-            setDocData(mapRecordToForm(existing));
-            setLoadedRef(`Saved Certificate (${existing.declared_owner})`);
-            return;
-          }
+        const existing = await fetchCertificateByApplicationId(appId);
+        if (existing) {
+          setDocData(mapRecordToForm(existing));
+          setLoadedRef(`Saved Certificate (${existing.declared_owner})`);
+          return;
         }
 
         const { application } = await fetchApplicationDetails(appId);
