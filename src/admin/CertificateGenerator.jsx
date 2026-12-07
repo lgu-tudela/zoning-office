@@ -1,6 +1,6 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Printer, FileBadge } from 'lucide-react';
+import { Printer, FileBadge, Save, History } from 'lucide-react';
 import Card from '../components/common/Card';
 import Button from '../components/common/Button';
 import FormInput from '../components/common/FormInput';
@@ -11,20 +11,66 @@ import {
   ZONE_CLASSIFICATIONS,
 } from '../config/certificateTemplates';
 import { fetchApplicationDetails } from '../services/applicationService';
+import {
+  fetchCertificateByApplicationId,
+  fetchIssuedCertificates,
+  saveIssuedCertificate,
+} from '../services/certificateService';
+import { isSupabaseConfigured } from '../lib/supabase';
 import { isBackendConfigured } from '../lib/backend';
+import { useAuth } from '../hooks/useAuth';
+import { formatDate } from '../utils/formatters';
 
 const todayISO = () => new Date().toISOString().slice(0, 10);
+
+function mapRecordToForm(record) {
+  return {
+    id: record.id,
+    applicationId: record.application_id || null,
+    templateType: record.template_type,
+    clearanceSubtype: record.clearance_subtype || 'Permitted Use',
+    barangay: record.barangay || '',
+    tcArpNo: record.tc_arp_no || '',
+    lotNo: record.lot_no || '',
+    blockNo: record.block_no || '',
+    surveyNo: record.survey_no || '',
+    declaredOwner: record.declared_owner || '',
+    propertyArea: record.property_area || '',
+    boundaryNorth: record.boundary_north || '',
+    boundarySouth: record.boundary_south || '',
+    boundaryEast: record.boundary_east || '',
+    boundaryWest: record.boundary_west || '',
+    zoneClassification: record.zone_classification || ZONE_CLASSIFICATIONS[3],
+    clupCitation: record.clup_citation || CLUP_ORDINANCE_PRESETS[0].certificationText,
+    projectTitle: record.project_title || '',
+    buildingArea: record.building_area || '',
+    additionalNote: record.additional_note || 'The said area is permitted due to the position of the lot.',
+    purposeText: record.purpose_text || '',
+    issueDate: record.issue_date || todayISO(),
+    signatoryName: record.signatory_name || DEFAULT_SIGNATORY.name,
+    signatoryTitle: record.signatory_title || DEFAULT_SIGNATORY.title,
+    orNumber: record.or_number || '',
+    orDate: record.or_date || todayISO(),
+    amountPaid: record.amount_paid != null ? String(record.amount_paid) : '500.00',
+  };
+}
 
 export default function CertificateGenerator() {
   const [searchParams] = useSearchParams();
   const appId = searchParams.get('appId');
+  const { profile } = useAuth();
 
   const [presetId, setPresetId] = useState(CLUP_ORDINANCE_PRESETS[0].id);
   const [loadedRef, setLoadedRef] = useState('');
   const [loadError, setLoadError] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [saveMessage, setSaveMessage] = useState('');
+  const [savedList, setSavedList] = useState([]);
 
   const [docData, setDocData] = useState({
-    templateType: 'zoning_certification', // 'zoning_certification' | 'locational_clearance'
+    id: null,
+    applicationId: appId || null,
+    templateType: 'zoning_certification',
     clearanceSubtype: 'Permitted Use',
     barangay: 'Barangay Colambutan Bajo',
     tcArpNo: '',
@@ -51,11 +97,37 @@ export default function CertificateGenerator() {
     amountPaid: '500.00',
   });
 
+  const loadSavedList = useCallback(async () => {
+    if (!isSupabaseConfigured) return;
+    try {
+      const list = await fetchIssuedCertificates(10);
+      setSavedList(list);
+    } catch {
+      // Ignore if table not yet migrated
+    }
+  }, []);
+
+  useEffect(() => {
+    loadSavedList();
+  }, [loadSavedList]);
+
   useEffect(() => {
     if (!appId || !isBackendConfigured) return;
-    fetchApplicationDetails(appId)
-      .then(({ application }) => {
+
+    async function loadFromApp() {
+      try {
+        if (isSupabaseConfigured) {
+          const existing = await fetchCertificateByApplicationId(appId);
+          if (existing) {
+            setDocData(mapRecordToForm(existing));
+            setLoadedRef(`Saved Certificate (${existing.declared_owner})`);
+            return;
+          }
+        }
+
+        const { application } = await fetchApplicationDetails(appId);
         if (!application) return;
+
         const isCert = String(application.project_type || '')
           .toLowerCase()
           .includes('certification');
@@ -65,6 +137,7 @@ export default function CertificateGenerator() {
         setLoadedRef(application.reference_number);
         setDocData((prev) => ({
           ...prev,
+          applicationId: application.id,
           templateType: isCert ? 'zoning_certification' : 'locational_clearance',
           barangay: application.barangay?.startsWith('Barangay')
             ? application.barangay
@@ -86,13 +159,17 @@ export default function CertificateGenerator() {
             application.assessed_fee != null
               ? String(application.assessed_fee)
               : application.estimated_fee != null
-                ? String(application.estimated_fee)
-                : isCert
-                  ? '500.00'
-                  : '',
+              ? String(application.estimated_fee)
+              : isCert
+              ? '500.00'
+              : '',
         }));
-      })
-      .catch((err) => setLoadError(err.message || 'Unable to load application data.'));
+      } catch (err) {
+        setLoadError(err.message || 'Unable to load application data.');
+      }
+    }
+
+    loadFromApp();
   }, [appId, presetId]);
 
   const handleTemplateSwitch = (newType) => {
@@ -101,7 +178,8 @@ export default function CertificateGenerator() {
     setDocData((prev) => ({
       ...prev,
       templateType: newType,
-      clupCitation: newType === 'zoning_certification' ? preset.certificationText : preset.clearanceText,
+      clupCitation:
+        newType === 'zoning_certification' ? preset.certificationText : preset.clearanceText,
       purposeText:
         newType === 'zoning_certification'
           ? 'This Certification is issued upon the request of the owner/applicant for submission to the concerned government agencies in support of applications for permits, clearances, and other lawful purposes.'
@@ -126,6 +204,25 @@ export default function CertificateGenerator() {
     setDocData((prev) => ({ ...prev, [field]: e.target.value }));
   };
 
+  const handleSaveToSupabase = async () => {
+    setSaving(true);
+    setSaveMessage('');
+    setLoadError('');
+    try {
+      const saved = await saveIssuedCertificate({
+        ...docData,
+        issuedBy: profile?.id || null,
+      });
+      setDocData(mapRecordToForm(saved));
+      setSaveMessage('Certificate record saved to Supabase.');
+      await loadSavedList();
+    } catch (err) {
+      setLoadError(err.message || 'Unable to save certificate to Supabase.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
   return (
     <div className="space-y-6 print:space-y-0">
       <div className="flex flex-wrap items-center justify-between gap-4 no-print">
@@ -135,19 +232,32 @@ export default function CertificateGenerator() {
             <span>Official Certificate &amp; Clearance Generator</span>
           </h1>
           <p className="text-sm text-slate-600">
-            Generate printable documents using the official Locational Clearance and Zoning
-            Certification templates from the Office of the Zoning Administrator.
-            {loadedRef ? ` Pre-filled from ${loadedRef}.` : ''}
+            Generate printable LGU Tudela Zoning Certifications and Locational Clearances (A4
+            single page).
+            {loadedRef ? ` Loaded: ${loadedRef}.` : ''}
           </p>
         </div>
-        <Button onClick={() => window.print()}>
-          <Printer className="h-4 w-4" aria-hidden="true" />
-          <span>Print / Save as PDF</span>
-        </Button>
+        <div className="flex flex-wrap items-center gap-2">
+          {isSupabaseConfigured && (
+            <Button variant="secondary" onClick={handleSaveToSupabase} disabled={saving}>
+              <Save className="h-4 w-4" aria-hidden="true" />
+              <span>{saving ? 'Saving...' : docData.id ? 'Update in Supabase' : 'Save to Supabase'}</span>
+            </Button>
+          )}
+          <Button onClick={() => window.print()}>
+            <Printer className="h-4 w-4" aria-hidden="true" />
+            <span>Print / Save as PDF</span>
+          </Button>
+        </div>
       </div>
 
       {loadError && (
         <Card className="border-red-200 bg-red-50 text-sm text-red-800 no-print">{loadError}</Card>
+      )}
+      {saveMessage && (
+        <Card className="border-emerald-200 bg-emerald-50 text-sm text-emerald-900 no-print">
+          {saveMessage}
+        </Card>
       )}
 
       <div className="grid gap-6 xl:grid-cols-12 items-start">
@@ -298,11 +408,7 @@ export default function CertificateGenerator() {
               name="projectTitle"
               value={docData.projectTitle}
               onChange={updateField('projectTitle')}
-              placeholder={
-                docData.templateType === 'locational_clearance'
-                  ? 'e.g., construction of a 2 storey Commercial Building'
-                  : 'e.g., Poultry/Livestock Farm Project'
-              }
+              placeholder="e.g., Poultry/Livestock Farm Project"
             />
             {docData.templateType === 'locational_clearance' && (
               <FormInput
@@ -377,6 +483,39 @@ export default function CertificateGenerator() {
               onChange={updateField('signatoryTitle')}
             />
           </div>
+
+          {savedList.length > 0 && (
+            <div className="border-t border-slate-100 pt-4 space-y-2">
+              <p className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+                <History className="h-3.5 w-3.5 text-forest-700" aria-hidden="true" />
+                <span>Recent Saved Certificates (Supabase)</span>
+              </p>
+              <div className="space-y-1.5 max-h-48 overflow-y-auto">
+                {savedList.map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => {
+                      setDocData(mapRecordToForm(item));
+                      setLoadedRef(item.declared_owner);
+                      setSaveMessage('');
+                    }}
+                    className="w-full text-left rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs hover:border-forest-300 hover:bg-forest-50 transition-colors"
+                  >
+                    <p className="font-semibold text-slate-900">
+                      {item.declared_owner} —{' '}
+                      {item.template_type === 'zoning_certification'
+                        ? 'Zoning Certification'
+                        : 'Locational Clearance'}
+                    </p>
+                    <p className="text-slate-500">
+                      {item.barangay} &bull; Issued {formatDate(item.issue_date)}
+                    </p>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
         </Card>
 
         {/* Live Printable Document Preview */}
