@@ -17,7 +17,6 @@ import {
   saveIssuedCertificate,
 } from '../services/certificateService';
 import { isSupabaseConfigured } from '../lib/supabase';
-import { isBackendConfigured } from '../lib/backend';
 import { useAuth } from '../hooks/useAuth';
 import { formatDate } from '../utils/formatters';
 
@@ -110,9 +109,6 @@ export default function CertificateGenerator() {
   useEffect(() => {
     loadSavedList();
   }, [loadSavedList]);
-
-  useEffect(() => {
-    if (!appId || !isBackendConfigured) return;
 
     async function loadFromApp() {
       try {
