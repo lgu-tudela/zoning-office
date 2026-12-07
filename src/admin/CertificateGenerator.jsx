@@ -11,7 +11,7 @@ import {
   ZONE_CLASSIFICATIONS,
 } from '../config/certificateTemplates';
 import { fetchApplicationDetails } from '../services/applicationService';
-import { isSupabaseConfigured } from '../lib/supabase';
+import { isBackendConfigured } from '../lib/backend';
 
 const todayISO = () => new Date().toISOString().slice(0, 10);
 
@@ -52,7 +52,7 @@ export default function CertificateGenerator() {
   });
 
   useEffect(() => {
-    if (!appId || !isSupabaseConfigured) return;
+    if (!appId || !isBackendConfigured) return;
     fetchApplicationDetails(appId)
       .then(({ application }) => {
         if (!application) return;
@@ -86,10 +86,10 @@ export default function CertificateGenerator() {
             application.assessed_fee != null
               ? String(application.assessed_fee)
               : application.estimated_fee != null
-              ? String(application.estimated_fee)
-              : isCert
-              ? '500.00'
-              : '',
+                ? String(application.estimated_fee)
+                : isCert
+                  ? '500.00'
+                  : '',
         }));
       })
       .catch((err) => setLoadError(err.message || 'Unable to load application data.'));
@@ -127,7 +127,7 @@ export default function CertificateGenerator() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 print:space-y-0">
       <div className="flex flex-wrap items-center justify-between gap-4 no-print">
         <div>
           <h1 className="text-2xl font-bold text-slate-900 flex items-center gap-2">
