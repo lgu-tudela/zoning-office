@@ -30,53 +30,59 @@ export default function OfficialDocumentTemplate({ data }) {
 
   return (
     <article
-      className={`mx-auto w-full max-w-[794px] bg-white text-black shadow-md border border-slate-300 print:border-0 print:shadow-none px-12 py-10 sm:px-14 sm:py-12 leading-[1.45] ${
+      className={`official-document relative mx-auto bg-white text-black shadow-md border border-slate-300 ${
         isCertification ? 'font-serif' : 'font-sans'
       }`}
-      style={{ fontFamily: isCertification ? '"Times New Roman", Times, serif' : 'Arial, Helvetica, sans-serif' }}
+      style={{
+        fontFamily: isCertification
+          ? '"Times New Roman", Times, serif'
+          : 'Arial, Helvetica, sans-serif',
+      }}
       aria-label={isCertification ? 'Zoning Certification Preview' : 'Locational Clearance Preview'}
     >
-      <header className="text-center space-y-0" style={{ fontFamily: 'Arial, Helvetica, sans-serif' }}>
+      <header
+        className="document-header relative text-center"
+        style={{ fontFamily: 'Arial, Helvetica, sans-serif' }}
+      >
         <img
           src={sealSrc}
           onError={() => {
             if (sealSrc !== fallbackSeal) setSealSrc(fallbackSeal);
           }}
           alt="Official Seal of the Municipality of Tudela, Misamis Occidental"
-          className="mx-auto mb-2 h-24 w-24 object-contain"
+          className="document-seal absolute left-0 top-0 object-contain"
         />
-        <p className="text-[12pt]">Republic of the Philippines</p>
-        <p className="text-[12pt]">Province of Misamis Occidental</p>
-        <p className="text-[12pt]">Municipality of Tudela</p>
-        <p className="text-[12pt] py-0.5">o0o</p>
+        <div className="document-header-text">
+          <p>Republic of the Philippines</p>
+          <p>Province of Misamis Occidental</p>
+          <p>Municipality of Tudela</p>
+          <p>o0o</p>
+        </div>
         <p
-          className="text-[20pt] leading-tight tracking-wide"
-          style={{ fontFamily: 'Algerian, "Copperplate Gothic Bold", "Cinzel", serif' }}
+          className="document-office-name"
+          style={{ fontFamily: '"Times New Roman", Times, serif' }}
         >
           Office of the Zoning administrator
         </p>
       </header>
 
-      <div className="my-6 text-center">
+      <div className="document-title text-center">
         <h2
-          className="text-[18pt] font-bold uppercase leading-tight"
-          style={{ fontFamily: '"Cooper Black", "Cooper Std", Georgia, serif' }}
+          className="font-bold uppercase"
+          style={{ fontFamily: '"Times New Roman", Times, serif' }}
         >
           {isCertification ? 'ZONING CERTIFICATION' : 'LOCATIONAL CLEARANCE'}
         </h2>
         {!isCertification && data.clearanceSubtype && (
-          <p
-            className="mt-1 text-[10pt] font-bold"
-            style={{ fontFamily: '"Bernard MT Condensed", "Arial Narrow", Arial, sans-serif' }}
-          >
+          <p className="document-subtitle font-bold">
             {data.clearanceSubtype}
           </p>
         )}
       </div>
 
       {isCertification ? (
-        <div className="space-y-3.5 text-[12pt] text-justify">
-          <p className="indent-10">
+        <div className="document-body certification-body text-justify">
+          <p>
             This is to certify that the parcel of land located at <Filled>{barangay}</Filled>,{' '}
             <Filled>Municipality of Tudela, Province of Misamis Occidental</Filled>, identified under{' '}
             <Filled>TC/ARP No. {data.tcArpNo || '____________'}</Filled>,{' '}
@@ -90,27 +96,27 @@ export default function OfficialDocumentTemplate({ data }) {
             follows:
           </p>
 
-          <div className="pl-10 space-y-0.5">
-            <p>
+          <ul className="document-boundaries">
+            <li>
               <Filled>North:</Filled> {data.boundaryNorth || '____________'}
-            </p>
-            <p>
+            </li>
+            <li>
               <Filled>South:</Filled> {data.boundarySouth || '____________'}
-            </p>
-            <p>
+            </li>
+            <li>
               <Filled>East:</Filled> {data.boundaryEast || '____________'}
-            </p>
-            <p>
+            </li>
+            <li>
               <Filled>West:</Filled> {data.boundaryWest || '____________'}
-            </p>
-          </div>
+            </li>
+          </ul>
 
           <p>
             is situated within an <Filled>{zone}</Filled>, as designated under the Comprehensive Land
             Use Plan (CLUP) of the Municipality of Tudela, {data.clupCitation}.
           </p>
 
-          <p className="indent-10">
+          <p className="document-indent">
             This Office further certifies that the proposed{' '}
             <Filled>{data.projectTitle || '____________________'}</Filled> on the above-described
             property is located within the <Filled>{zone}</Filled> identified in the
@@ -121,19 +127,19 @@ export default function OfficialDocumentTemplate({ data }) {
             and clearances by the appropriate government agencies.
           </p>
 
-          <p className="indent-10">
+          <p className="document-indent">
             {data.purposeText ||
               'This Certification is issued upon the request of the owner/applicant for submission to the concerned government agencies in support of applications for permits, clearances, and other lawful purposes.'}
           </p>
 
-          <p className="indent-10">
+          <p className="document-indent">
             Issued this {formatOrdinalDate(data.issueDate)}, at Tudela, Misamis Occidental,
             Philippines.
           </p>
         </div>
       ) : (
-        <div className="space-y-3.5 text-[12pt] text-justify">
-          <p className="indent-10">
+        <div className="document-body clearance-body text-justify">
+          <p className="document-indent">
             This is to certify that the real property located at {barangay}, Tudela, Misamis
             Occidental with TC/ARP No. {data.tcArpNo || '____________'} Lot No. {lotLine} declared
             under the name of <Filled>{owner}</Filled> with an area of{' '}
@@ -144,7 +150,7 @@ export default function OfficialDocumentTemplate({ data }) {
             <span className="font-bold italic underline">{zone}</span> {data.clupCitation}.
           </p>
 
-          <p className="indent-10">
+          <p className="document-indent">
             The above named property is to be used for the{' '}
             {data.projectTitle || '____________________'}
             {data.buildingArea ? (
@@ -156,27 +162,27 @@ export default function OfficialDocumentTemplate({ data }) {
             . {data.additionalNote || 'The said area is permitted due to the position of the lot.'}
           </p>
 
-          <p className="indent-10">
+          <p className="document-indent">
             {data.purposeText ||
               'This clearance is issued for the purpose of applying for a building permit for the above-named property.'}
           </p>
 
-          <p className="indent-10">
+          <p className="document-indent">
             Given this {formatOrdinalDate(data.issueDate)} at Tudela, Misamis Occidental,
             Philippines.
           </p>
         </div>
       )}
 
-      <div className="mt-14 flex justify-end">
-        <div className="text-center min-w-[260px]">
-          <p className="font-bold uppercase tracking-wide text-[12pt]">{data.signatoryName}</p>
-          <p className="text-[12pt]">{data.signatoryTitle}</p>
+      <div className="document-signature absolute text-center">
+        <div>
+          <p className="font-bold uppercase">{data.signatoryName}</p>
+          <p className="italic">{data.signatoryTitle}</p>
         </div>
       </div>
 
       <div
-        className="mt-10 text-[11pt] space-y-0 leading-snug"
+        className="document-payment absolute"
         style={{ fontFamily: 'Arial, Helvetica, sans-serif' }}
       >
         <p>
