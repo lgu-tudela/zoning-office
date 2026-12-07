@@ -31,7 +31,7 @@ export default function OfficialDocumentTemplate({ data }) {
 
   return (
     <article
-      className="mx-auto w-full max-w-[794px] bg-white text-black shadow-md border border-slate-300 print:max-w-none print:w-full print:border-0 print:shadow-none print:m-0 px-10 py-8 sm:px-14 sm:py-10 print:px-[18mm] print:py-[14mm] font-serif leading-[1.4] print:leading-[1.35] break-inside-avoid"
+      className="mx-auto w-full max-w-[794px] bg-white text-black shadow-md border border-slate-300 print:max-w-none print:w-full print:border-0 print:shadow-none print:m-0 px-10 py-8 sm:px-14 sm:py-10 print:px-[18mm] print:py-[12mm] font-serif leading-[1.38] print:leading-[1.34] break-inside-avoid"
       aria-label={isCertification ? 'Zoning Certification Preview' : 'Locational Clearance Preview'}
     >
       {/* Official Header: Tudela Seal on Left, Republic/Province/Municipality Centered, Zoning Logo on Right */}
@@ -67,7 +67,7 @@ export default function OfficialDocumentTemplate({ data }) {
       </div>
 
       {/* Document Title */}
-      <div className="my-4 text-center">
+      <div className="mt-4 mb-8 text-center">
         <h2 className="text-[19px] font-bold uppercase tracking-wide">
           {isCertification ? 'ZONING CERTIFICATION' : 'LOCATIONAL CLEARANCE'}
         </h2>
@@ -78,7 +78,7 @@ export default function OfficialDocumentTemplate({ data }) {
 
       {/* Document Body */}
       {isCertification ? (
-        <div className="space-y-3 text-[13.5px] print:text-[10.8pt] text-justify">
+        <div className="space-y-3 text-[12pt] print:text-[12pt] text-justify">
           <p>
             This is to certify that the parcel of land located at{' '}
             <strong>{data.barangay || 'Barangay ____________'}</strong>,{' '}
@@ -95,7 +95,7 @@ export default function OfficialDocumentTemplate({ data }) {
             described as follows:
           </p>
 
-          <ul className="list-disc pl-10 space-y-0.5 text-[13.5px] print:text-[10.8pt]">
+          <ul className="list-disc pl-10 space-y-0.5 text-[12pt] print:text-[12pt]">
             <li>
               <strong>North:</strong> {data.boundaryNorth || '____________'}
             </li>
@@ -145,7 +145,7 @@ export default function OfficialDocumentTemplate({ data }) {
           </p>
         </div>
       ) : (
-        <div className="space-y-3 text-[13.5px] print:text-[10.8pt] text-justify">
+        <div className="space-y-3 text-[12pt] print:text-[12pt] text-justify">
           <p className="indent-8">
             This is to certify that the real property located at{' '}
             <strong>{data.barangay || 'Barangay ____________'}</strong>, Tudela, Misamis
@@ -195,7 +195,7 @@ export default function OfficialDocumentTemplate({ data }) {
       )}
 
       {/* Signatory */}
-      <div className="mt-10 flex justify-end font-sans">
+      <div className="mt-9 flex justify-end font-sans">
         <div className="text-center min-w-[240px]">
           <p className="text-[13.5px] font-bold uppercase tracking-wide">{data.signatoryName}</p>
           <p className="text-[13px] italic">{data.signatoryTitle}</p>
@@ -203,7 +203,7 @@ export default function OfficialDocumentTemplate({ data }) {
       </div>
 
       {/* Payment Details */}
-      <div className="mt-6 text-[10.5px] space-y-0.5 font-sans text-black leading-tight">
+      <div className="mt-5 text-[10.5px] space-y-0.5 font-sans text-black leading-tight">
         <p>Paid under O.R. # {data.orNumber || '________'}</p>
         <p>Issued at Tudela, Misamis Occidental</p>
         <p>Issued on {formatLongDate(data.orDate)}</p>
