@@ -40,10 +40,14 @@ export const ZONE_CLASSIFICATIONS = [
   'Socialized Housing Zone',
 ];
 
-export function formatOrdinalDate(dateStr) {
-  if (!dateStr) return '___ day of ________ 20__';
+export function getOrdinalParts(dateStr) {
+  if (!dateStr) {
+    return { day: '___', suffix: '', monthYear: '________ 20__' };
+  }
   const date = new Date(`${dateStr}T00:00:00`);
-  if (Number.isNaN(date.getTime())) return dateStr;
+  if (Number.isNaN(date.getTime())) {
+    return { day: dateStr, suffix: '', monthYear: '' };
+  }
 
   const day = date.getDate();
   const suffix =
@@ -57,7 +61,13 @@ export function formatOrdinalDate(dateStr) {
 
   const month = date.toLocaleString('en-US', { month: 'long' });
   const year = date.getFullYear();
-  return `${day}${suffix} day of ${month} ${year}`;
+  return { day: String(day), suffix, monthYear: `${month} ${year}` };
+}
+
+export function formatOrdinalDate(dateStr) {
+  const { day, suffix, monthYear } = getOrdinalParts(dateStr);
+  if (!monthYear) return day;
+  return `${day}${suffix} day of ${monthYear}`;
 }
 
 export function formatLongDate(dateStr) {
