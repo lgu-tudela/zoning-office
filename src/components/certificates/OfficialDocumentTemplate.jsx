@@ -8,6 +8,9 @@ import { formatLongDate, getOrdinalParts } from '../../config/certificateTemplat
  */
 export default function OfficialDocumentTemplate({ data }) {
   const [sealSrc, setSealSrc] = useState(`${import.meta.env.BASE_URL}tudela-seal.png`);
+  const [zoningLogoSrc, setZoningLogoSrc] = useState(
+    `${import.meta.env.BASE_URL}zoning-office-logo.jpg`
+  );
   const fallbackSeal = `${import.meta.env.BASE_URL}logo-placeholder.svg`;
 
   const isCertification = data.templateType === 'zoning_certification';
@@ -31,7 +34,7 @@ export default function OfficialDocumentTemplate({ data }) {
       className="mx-auto w-full max-w-[794px] bg-white text-black shadow-md border border-slate-300 print:max-w-none print:w-full print:border-0 print:shadow-none print:m-0 px-10 py-8 sm:px-14 sm:py-10 print:px-[18mm] print:py-[14mm] font-serif leading-[1.4] print:leading-[1.35] break-inside-avoid"
       aria-label={isCertification ? 'Zoning Certification Preview' : 'Locational Clearance Preview'}
     >
-      {/* Official Header: Seal on Left, Republic/Province/Municipality Centered */}
+      {/* Official Header: Tudela Seal on Left, Republic/Province/Municipality Centered, Zoning Logo on Right */}
       <header className="relative flex items-center justify-center min-h-[78px]">
         <img
           src={sealSrc}
@@ -47,11 +50,19 @@ export default function OfficialDocumentTemplate({ data }) {
           <p>Municipality of Tudela</p>
           <p className="text-[11.5px] tracking-wider">o0o</p>
         </div>
+        <img
+          src={zoningLogoSrc}
+          onError={() => {
+            if (zoningLogoSrc !== fallbackSeal) setZoningLogoSrc(fallbackSeal);
+          }}
+          alt="Office of the Zoning Administrator Logo"
+          className="absolute right-0 top-0 h-[78px] w-[78px] object-contain rounded-full"
+        />
       </header>
 
       <div className="mt-2 text-center">
         <p className="text-[20px] font-normal tracking-tight">
-          Office of the Zoning Administrator
+          Office of the Zoning administrator
         </p>
       </div>
 
