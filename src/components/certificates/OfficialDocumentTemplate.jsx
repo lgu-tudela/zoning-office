@@ -195,7 +195,7 @@ export default function OfficialDocumentTemplate({ data }) {
       )}
 
       {/* Signatory */}
-      <div className="mt-9 flex justify-end font-sans">
+      <div className="mt-16 flex justify-end font-sans">
         <div className="text-center min-w-[240px]">
           <p className="text-[13.5px] font-bold uppercase tracking-wide">{data.signatoryName}</p>
           <p className="text-[13px] italic">{data.signatoryTitle}</p>
@@ -203,7 +203,7 @@ export default function OfficialDocumentTemplate({ data }) {
       </div>
 
       {/* Payment Details */}
-      <div className="mt-5 text-[10.5px] space-y-0.5 font-sans text-black leading-tight">
+      <div className="mt-4 text-[10.5px] space-y-0.5 font-sans text-black leading-tight">
         <p>Paid under O.R. # {data.orNumber || '________'}</p>
         <p>Issued at Tudela, Misamis Occidental</p>
         <p>Issued on {formatLongDate(data.orDate)}</p>
