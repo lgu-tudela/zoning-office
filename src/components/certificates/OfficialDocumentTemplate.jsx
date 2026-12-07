@@ -51,7 +51,7 @@ export default function OfficialDocumentTemplate({ data }) {
 
       <div className="mt-2 text-center">
         <p className="text-[20px] font-normal tracking-tight">
-          Office of the Zoning administrator
+          Office of the Zoning Administrator
         </p>
       </div>
 
