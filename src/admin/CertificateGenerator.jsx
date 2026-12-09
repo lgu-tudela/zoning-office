@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Printer, FileBadge, Save, History } from 'lucide-react';
+import { Printer, FileBadge, Save, History, FileDown } from 'lucide-react';
 import Card from '../components/common/Card';
 import Button from '../components/common/Button';
 import FormInput from '../components/common/FormInput';
@@ -19,6 +19,7 @@ import {
 import { isSupabaseConfigured } from '../lib/supabase';
 import { useAuth } from '../hooks/useAuth';
 import { formatDate } from '../utils/formatters';
+import { exportCertificateToWord } from '../utils/wordExport';
 
 const todayISO = () => new Date().toISOString().slice(0, 10);
 
@@ -65,6 +66,7 @@ export default function CertificateGenerator() {
   const [saving, setSaving] = useState(false);
   const [saveMessage, setSaveMessage] = useState('');
   const [savedList, setSavedList] = useState([]);
+  const [exportWordOnPrint, setExportWordOnPrint] = useState(true);
 
   const [docData, setDocData] = useState({
     id: null,
@@ -115,11 +117,13 @@ export default function CertificateGenerator() {
 
     async function loadFromApp() {
       try {
-        const existing = await fetchCertificateByApplicationId(appId);
-        if (existing) {
-          setDocData(mapRecordToForm(existing));
-          setLoadedRef(`Saved Certificate (${existing.declared_owner})`);
-          return;
+        if (isSupabaseConfigured) {
+          const existing = await fetchCertificateByApplicationId(appId);
+          if (existing) {
+            setDocData(mapRecordToForm(existing));
+            setLoadedRef(`Saved Certificate (${existing.declared_owner})`);
+            return;
+          }
         }
 
         const { application } = await fetchApplicationDetails(appId);
@@ -220,6 +224,13 @@ export default function CertificateGenerator() {
     }
   };
 
+  const handlePrintAndExport = async () => {
+    if (exportWordOnPrint) {
+      await exportCertificateToWord(docData);
+    }
+    window.print();
+  };
+
   return (
     <div className="space-y-6 print:space-y-0">
       <div className="flex flex-wrap items-center justify-between gap-4 no-print">
@@ -241,11 +252,27 @@ export default function CertificateGenerator() {
               <span>{saving ? 'Saving...' : docData.id ? 'Update in Supabase' : 'Save to Supabase'}</span>
             </Button>
           )}
-          <Button onClick={() => window.print()}>
+          <Button variant="secondary" onClick={() => exportCertificateToWord(docData)}>
+            <FileDown className="h-4 w-4" aria-hidden="true" />
+            <span>Save as Word (.doc)</span>
+          </Button>
+          <Button onClick={handlePrintAndExport}>
             <Printer className="h-4 w-4" aria-hidden="true" />
             <span>Print / Save as PDF</span>
           </Button>
         </div>
+      </div>
+
+      <div className="flex justify-end no-print">
+        <label className="inline-flex items-center gap-2 text-xs text-slate-600 cursor-pointer">
+          <input
+            type="checkbox"
+            checked={exportWordOnPrint}
+            onChange={(e) => setExportWordOnPrint(e.target.checked)}
+            className="h-3.5 w-3.5 rounded border-slate-300 text-forest-700"
+          />
+          <span>Also download Word (.doc) file when Print is clicked</span>
+        </label>
       </div>
 
       {loadError && (
