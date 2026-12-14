@@ -29,6 +29,7 @@ import FeeManagement from '../admin/FeeManagement';
 import AnnouncementsManagement from '../admin/AnnouncementsManagement';
 import UsersManagement from '../admin/UsersManagement';
 import CertificateGenerator from '../admin/CertificateGenerator';
+import FeeComputationPrint from '../admin/FeeComputationPrint';
 
 function ProtectedRoute({ children }) {
   const { isAuthenticated, loading } = useAuth();
@@ -88,6 +89,7 @@ export default function AppRoutes() {
           <Route path="fees" element={<FeeManagement />} />
           <Route path="announcements" element={<AnnouncementsManagement />} />
           <Route path="certificates" element={<CertificateGenerator />} />
+          <Route path="fee-computation" element={<FeeComputationPrint />} />
           <Route path="users" element={<UsersManagement />} />
         </Route>
       </Routes>
