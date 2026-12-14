@@ -296,7 +296,7 @@ export default function FeeComputationTemplate({ data, computation }) {
       </div>
 
       {/* Signature Section */}
-      <div className="mt-15 flex justify-end">
+      <div className="mt-13 flex justify-end">
         <div className="min-w-[240px] text-center">
           <p className="text-left mb-7">Prepared by:</p>
           <p className="font-bold uppercase">{data.signatoryName}</p>
