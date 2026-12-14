@@ -1,16 +1,17 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { CheckCircle2, AlertTriangle, Info, Send, Copy, Check } from 'lucide-react';
 import Card from '../common/Card';
 import Button from '../common/Button';
 import FormInput from '../common/FormInput';
 import DocumentUpload from './DocumentUpload';
-import { DOCUMENT_TYPES, SITE_CONFIG } from '../../config/site';
+import { SITE_CONFIG } from '../../config/site';
 import { ESTIMATED_COST_PER_SQM, estimatedProjectCostFromArea, PROJECT_CATEGORIES } from '../../config/fees';
 import { calculateEstimatedFees } from '../../utils/feeCalculator';
 import { formatPHP } from '../../utils/formatters';
 import { validateApplicationForm } from '../../utils/validation';
 import { submitApplication } from '../../services/applicationService';
+import { fetchActiveRequirements } from '../../services/requirementService';
 import { isSupabaseConfigured } from '../../lib/supabase';
 
 const PROJECT_TYPES = [
@@ -54,6 +55,47 @@ export default function ApplicationForm({ initialService = '', feeRules }) {
   const [submittedRecord, setSubmittedRecord] = useState(null);
   const [copiedRef, setCopiedRef] = useState(false);
 
+  // Requirements loaded from the database (managed in Admin > Requirements)
+  const [requirements, setRequirements] = useState([]);
+  const [reqLoading, setReqLoading] = useState(true);
+  const [reqError, setReqError] = useState('');
+
+  useEffect(() => {
+    let cancelled = false;
+    setReqLoading(true);
+    setReqError('');
+
+    fetchActiveRequirements(formData.project_type)
+      .then((list) => {
+        if (cancelled) return;
+        setRequirements(list);
+        // Drop files and errors for requirements that no longer apply
+        const valid = new Set(list.map((r) => r.key));
+        setFilesByType((prev) =>
+          Object.fromEntries(Object.entries(prev).filter(([k]) => valid.has(k)))
+        );
+        setErrors((prev) =>
+          Object.fromEntries(
+            Object.entries(prev).filter(
+              ([k]) => !k.startsWith('doc_') || valid.has(k.replace('doc_', ''))
+            )
+          )
+        );
+      })
+      .catch((err) => {
+        if (cancelled) return;
+        setRequirements([]);
+        setReqError(err.message || 'Failed to load documentary requirements.');
+      })
+      .finally(() => {
+        if (!cancelled) setReqLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [formData.project_type]);
+
   const feeEstimate = useMemo(() => {
     const cost = Number(formData.project_cost);
     if (!formData.project_category || Number.isNaN(cost) || formData.project_cost === '') {
@@ -95,7 +137,32 @@ export default function ApplicationForm({ initialService = '', feeRules }) {
     e.preventDefault();
     setSubmitError('');
 
-    const validationErrors = validateApplicationForm(formData, filesByType);
+    if (reqLoading || reqError) {
+      setSubmitError(
+        reqError
+          ? 'Documentary requirements could not be loaded. Please reload the page and try again.'
+          : 'Documentary requirements are still loading. Please wait a moment.'
+      );
+      return;
+    }
+
+    // Run the existing field validation, then replace its document checks
+    // (which rely on the old hardcoded list) with checks on the live requirements.
+    const baseErrors = validateApplicationForm(formData, filesByType) || {};
+    const validationErrors = Object.fromEntries(
+      Object.entries(baseErrors).filter(([key]) => !key.startsWith('doc_'))
+    );
+
+    requirements.forEach((req) => {
+      const file = filesByType[req.key];
+      if (req.required && !file) {
+        validationErrors[`doc_${req.key}`] = `${req.label} is required.`;
+      } else if (errors[`doc_${req.key}`]) {
+        // keep file-level errors such as wrong type or file too large
+        validationErrors[`doc_${req.key}`] = errors[`doc_${req.key}`];
+      }
+    });
+
     if (!acknowledgedNotice) {
       validationErrors.acknowledgedNotice =
         'Please acknowledge that online submission does not automatically approve or issue a clearance.';
@@ -111,12 +178,18 @@ export default function ApplicationForm({ initialService = '', feeRules }) {
     setProgress({ stage: 'starting', current: 0, total: 0, filename: 'Preparing submission...' });
 
     try {
+      // Only send files that belong to currently enabled requirements
+      const validKeys = new Set(requirements.map((r) => r.key));
+      const filesToSend = Object.fromEntries(
+        Object.entries(filesByType).filter(([k, f]) => validKeys.has(k) && f)
+      );
+
       const payload = {
         ...formData,
         project_cost: estimatedProjectCostFromArea(formData.building_area),
         estimated_fee: feeEstimate ? feeEstimate.totalEstimate : null,
       };
-      const result = await submitApplication(payload, filesByType, setProgress);
+      const result = await submitApplication(payload, filesToSend, setProgress);
       setSubmittedRecord(result);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (err) {
@@ -225,7 +298,7 @@ export default function ApplicationForm({ initialService = '', feeRules }) {
         </div>
       )}
 
-      {Object.keys(errors).length > 0 && (
+      {Object.values(errors).some(Boolean) && (
         <div
           className="rounded-xl border border-red-300 bg-red-50 p-4 text-sm text-red-900"
           role="alert"
@@ -451,7 +524,7 @@ export default function ApplicationForm({ initialService = '', feeRules }) {
         )}
       </Card>
 
-      {/* 4. Document Uploads */}
+      {/* 4. Document Uploads (driven by Admin > Requirements) */}
       <Card>
         <h2 className="text-lg font-bold text-forest-900 border-b border-slate-100 pb-3 mb-2">
           4. Documentary Requirements Upload
@@ -463,17 +536,37 @@ export default function ApplicationForm({ initialService = '', feeRules }) {
         </p>
 
         <div className="space-y-3">
-          {DOCUMENT_TYPES.map((doc) => (
-            <DocumentUpload
-              key={doc.key}
-              docType={doc.key}
-              label={doc.label}
-              required={doc.required}
-              file={filesByType[doc.key] || null}
-              onFileSelect={handleFileSelect}
-              error={errors[`doc_${doc.key}`]}
-            />
-          ))}
+          {reqLoading && (
+            <p className="text-sm text-slate-500">Loading requirements for this service...</p>
+          )}
+
+          {!reqLoading && reqError && (
+            <p className="text-sm text-red-600" role="alert">
+              {reqError}
+            </p>
+          )}
+
+          {!reqLoading && !reqError && requirements.length === 0 && (
+            <p className="text-sm text-slate-500">
+              No documentary requirements are currently listed for this service.
+            </p>
+          )}
+
+          {!reqLoading &&
+            !reqError &&
+            requirements.map((doc) => (
+              <DocumentUpload
+                key={doc.key}
+                docType={doc.key}
+                label={doc.label}
+                description={doc.description}
+                subItems={doc.subItems}
+                required={doc.required}
+                file={filesByType[doc.key] || null}
+                onFileSelect={handleFileSelect}
+                error={errors[`doc_${doc.key}`]}
+              />
+            ))}
         </div>
       </Card>
 
@@ -531,7 +624,7 @@ export default function ApplicationForm({ initialService = '', feeRules }) {
         )}
 
         <div className="mt-6 flex justify-end">
-          <Button type="submit" size="lg" disabled={submitting}>
+          <Button type="submit" size="lg" disabled={submitting || reqLoading}>
             <Send className="h-4 w-4" aria-hidden="true" />
             <span>{submitting ? 'Submitting Application...' : 'Submit Application'}</span>
           </Button>
