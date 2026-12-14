@@ -64,7 +64,7 @@ export default function AdminLogin() {
             <AlertTriangle className="h-4 w-4 shrink-0 text-amber-700 mt-0.5" aria-hidden="true" />
             <span>
               Supabase authentication is not configured. Add <code>VITE_SUPABASE_URL</code> and{' '}
-              <code>VITE_SUPABASE_PUBLISHABLE_KEY</code> to <code>.env</code> and create your staff user
+              <code>VITE_SUPABASE_ANON_KEY</code> to <code>.env</code> and create your staff user
               in Supabase Auth.
             </span>
           </div>
@@ -87,12 +87,12 @@ export default function AdminLogin() {
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <FormInput
-              label="Email"
+              label="Staff Email"
               name="admin_email"
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="example@gmail.com"
+              placeholder="staff@gmail.com"
               required
             />
             <FormInput
