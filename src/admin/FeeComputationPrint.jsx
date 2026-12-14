@@ -210,7 +210,7 @@ export default function FeeComputationPrint() {
             </label>
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-2 gap-4">
             <FormInput
               label="Prepared By (Name)"
               name="fee_sig_name"
