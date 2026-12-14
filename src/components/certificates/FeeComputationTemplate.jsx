@@ -45,7 +45,7 @@ export default function FeeComputationTemplate({ data, computation }) {
 
   return (
     <article
-      className="mx-auto w-full max-w-[794px] bg-white text-black shadow-md border border-slate-300 print:max-w-none print:w-full print:border-0 print:shadow-none print:m-0 px-10 py-7 sm:px-14 sm:py-8 print:px-[16mm] print:py-[10mm] font-['Arial'] text-[12px] leading-[1.3] break-inside-avoid"
+      className="mx-auto w-full max-w-[794px] bg-white text-black shadow-md border border-slate-300 print:max-w-none print:w-full print:border-0 print:shadow-none print:m-0 px-10 py-7 sm:px-14 sm:py-8 print:px-[16mm] print:py-[10mm] font-['Arial'] text-[14px] leading-[1.5] break-inside-avoid"
       aria-label="Computation of Zoning / Locational Clearance Fees"
     >
       {/* Header */}
