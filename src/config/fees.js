@@ -1,18 +1,39 @@
+
 /**
  * Configurable Zoning & Locational Clearance Fee Schedule.
  *
  * IMPORTANT:
  * - Based strictly on the initial fee schedule document provided for LGU Tudela.
- * - Ambiguous boundary wording (e.g. "Below ₱2 Million" followed by "Over ₱2 Million"
- *   without specifying exact ₱2,000,000) is explicitly preserved and surfaced to the
- *   user as requiring office verification rather than silently reinterpreted.
+ * - Ambiguous boundary wording is preserved and requires office verification.
  * - All rules can be overridden dynamically from Supabase `fee_rules`.
  */
 
+// ==========================================
+// GENERAL SCHEDULE FEES
+// ==========================================
+
 export const GENERAL_FEE_ITEMS = [
-  { key: 'application_fee', label: 'Application Fee', amount: 100, unit: 'fixed', note: 'General schedule fee' },
-  { key: 'inspection_fee', label: 'Inspection Fee', amount: 150, unit: 'fixed', note: 'General schedule fee' },
-  { key: 'filing_fee', label: 'Filing Fee', amount: 100, unit: 'fixed', note: 'General schedule fee' },
+  {
+    key: 'application_fee',
+    label: 'Application Fee',
+    amount: 100,
+    unit: 'fixed',
+    note: 'General schedule fee',
+  },
+  {
+    key: 'inspection_fee',
+    label: 'Inspection Fee',
+    amount: 150,
+    unit: 'fixed',
+    note: 'General schedule fee',
+  },
+  {
+    key: 'filing_fee',
+    label: 'Filing Fee',
+    amount: 100,
+    unit: 'fixed',
+    note: 'General schedule fee',
+  },
   {
     key: 'building_area_fee',
     label: 'Building Area Fee',
@@ -22,26 +43,72 @@ export const GENERAL_FEE_ITEMS = [
   },
 ];
 
+// ==========================================
+// OTHER FEES
+// ==========================================
+
 export const OTHER_FEES = {
   zoningCertification: 500,
   upLegalResearchRate: 0.01, // 1% of LC Fee
 };
 
-/** Default construction cost used to derive estimated project cost from floor area. */
+// ==========================================
+// ESTIMATED PROJECT COST MULTIPLIER
+// ==========================================
+
+/**
+ * Default construction cost multiplier per square meter.
+ * This remains the default value when using the checkbox.
+ */
 export const ESTIMATED_COST_PER_SQM = 15000;
 
-export function estimatedProjectCostFromArea(buildingArea) {
-  return (Number(buildingArea) || 0) * ESTIMATED_COST_PER_SQM;
+/**
+ * Computes estimated project cost using building area
+ * multiplied by the selected cost multiplier.
+ *
+ * @param {number|string} buildingArea - Building area in square meters.
+ * @param {number|string} multiplier - Cost per square meter.
+ * Defaults to ₱15,000.
+ *
+ * Example:
+ * estimatedProjectCostFromArea(32)
+ * Result: 480000
+ *
+ * estimatedProjectCostFromArea(32, 12000)
+ * Result: 384000
+ */
+export function estimatedProjectCostFromArea(
+  buildingArea,
+  multiplier = ESTIMATED_COST_PER_SQM
+) {
+  const area = Number(buildingArea) || 0;
+  const costMultiplier = Number(multiplier);
+
+  if (area < 0 || costMultiplier < 0 || !Number.isFinite(costMultiplier)) {
+    return 0;
+  }
+
+  return area * costMultiplier;
 }
+
+// ==========================================
+// DEFAULT FEE RULES
+// ==========================================
 
 /**
  * Formula types:
  * - 'fixed': flat base_fee
- * - 'base_plus_excess_per_mille': base_fee + 0.001 * (cost - excess_threshold)
- *   (Note: 1/10 of 1% = 0.1% = 0.001)
+ * - 'base_plus_excess_per_mille':
+ *   base_fee + 0.001 * (cost - excess_threshold)
+ *
+ * Note: 1/10 of 1% = 0.1% = 0.001
  */
+
 export const DEFAULT_FEE_RULES = [
-  // Single Residential Structure Attached or Detached
+  // ------------------------------------------
+  // 1. SINGLE RESIDENTIAL STRUCTURE
+  // ------------------------------------------
+
   {
     id: 'res-1',
     project_category: 'Single Residential Structure Attached or Detached',
@@ -85,7 +152,10 @@ export const DEFAULT_FEE_RULES = [
     is_active: true,
   },
 
-  // Apartments/Townhouses
+  // ------------------------------------------
+  // 2. APARTMENTS / TOWNHOUSES
+  // ------------------------------------------
+
   {
     id: 'apt-1',
     project_category: 'Apartments/Townhouses',
@@ -129,7 +199,10 @@ export const DEFAULT_FEE_RULES = [
     is_active: true,
   },
 
-  // Dormitories
+  // ------------------------------------------
+  // 3. DORMITORIES
+  // ------------------------------------------
+
   {
     id: 'dorm-1',
     project_category: 'Dormitories',
@@ -159,7 +232,10 @@ export const DEFAULT_FEE_RULES = [
     is_active: true,
   },
 
-  // Institutional (Note: schedule says "Below ₱2 Million" and "Over ₱2 Million")
+  // ------------------------------------------
+  // 4. INSTITUTIONAL
+  // ------------------------------------------
+
   {
     id: 'inst-1',
     project_category: 'Institutional',
@@ -189,7 +265,10 @@ export const DEFAULT_FEE_RULES = [
     is_active: true,
   },
 
-  // Commercial, Industrial and Agr-Industrial (Note: schedule says "Below ₱100,000" and "Over ₱100,000...")
+  // ------------------------------------------
+  // 5. COMMERCIAL, INDUSTRIAL AND AGR-INDUSTRIAL
+  // ------------------------------------------
+
   {
     id: 'comm-1',
     project_category: 'Commercial, Industrial and Agr-Industrial',
@@ -261,7 +340,10 @@ export const DEFAULT_FEE_RULES = [
     is_active: true,
   },
 
-  // Special Uses/Special Projects (Note: schedule says "Below ₱2 Million" and "Over ₱2 Million")
+  // ------------------------------------------
+  // 6. SPECIAL USES / SPECIAL PROJECTS
+  // ------------------------------------------
+
   {
     id: 'spec-1',
     project_category: 'Special Uses/Special Projects',
@@ -291,6 +373,10 @@ export const DEFAULT_FEE_RULES = [
     is_active: true,
   },
 ];
+
+// ==========================================
+// PROJECT CATEGORIES
+// ==========================================
 
 export const PROJECT_CATEGORIES = [
   'Single Residential Structure Attached or Detached',
