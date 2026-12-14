@@ -233,3 +233,138 @@ export async function exportCertificateToWord(data) {
   document.body.removeChild(link);
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
+
+function fmtPhpPlain(value) {
+  return Number(value || 0).toLocaleString('en-PH', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+}
+
+/**
+ * Exports the Official Fee Computation Sheet as a Word (.doc) file with filled values.
+ */
+export async function exportFeeComputationToWord(data, computation) {
+  const baseUrl = import.meta.env.BASE_URL || './';
+  const [leftSealUri, rightLogoUri] = await Promise.all([
+    imageUrlToDataUri(`${baseUrl}tudela-seal.png`),
+    imageUrlToDataUri(`${baseUrl}zoning-office-logo.jpg`),
+  ]);
+
+  const isCertOnly = data.projectCategory === 'Zoning Certification (Other Certification)';
+  const appFee = data.includeGeneralFees && !isCertOnly ? 100 : 0;
+  const inspFee = data.includeGeneralFees && !isCertOnly ? 150 : 0;
+  const filingFee = data.includeGeneralFees && !isCertOnly ? 100 : 0;
+  const areaVal = Number(data.buildingArea || 0);
+  const processingAreaFee = data.includeGeneralFees && !isCertOnly ? areaVal * 3 : 0;
+  const lcFee = !isCertOnly ? Number(computation?.subtotalLcFee || 0) : 0;
+  const certFee = isCertOnly ? 500 : 0;
+  const upLegalFee =
+    !isCertOnly && data.includeUpLegalResearch ? Number(computation?.upLegalResearchFee || 0) : 0;
+  const totalFees = appFee + inspFee + filingFee + processingAreaFee + lcFee + certFee + upLegalFee;
+
+  const applicantName = escapeHtml(data.applicantName || '________________________');
+  const dateApplied = escapeHtml(data.dateApplied ? formatLongDate(data.dateApplied) : '________________');
+  const address = escapeHtml(data.address || '________________________________________');
+  const category = escapeHtml(data.projectCategory || '');
+  const costStr = fmtPhpPlain(data.projectCost || 0);
+
+  const html = `
+<html xmlns:o="urn:schemas-microsoft-com:office:office"
+      xmlns:w="urn:schemas-microsoft-com:office:word"
+      xmlns="http://www.w3.org/TR/REC-html40">
+<head>
+  <meta charset="utf-8" />
+  <title>Computation of Zoning/Locational Clearance Fees</title>
+  <style>
+    @page Section1 { size: 210mm 297mm; margin: 10mm 16mm; }
+    div.Section1 { page: Section1; }
+    body { font-family: Arial, sans-serif; font-size: 9.5pt; color: #000; }
+    td { padding: 1.5pt 2pt; }
+  </style>
+</head>
+<body>
+  <div class="Section1">
+    <table style="width:100%; border-collapse:collapse; margin-bottom:6pt;">
+      <tr>
+        <td style="width:74px; text-align:left; vertical-align:top;">
+          ${leftSealUri ? `<img src="${leftSealUri}" width="66" height="66" />` : ''}
+        </td>
+        <td style="text-align:center; vertical-align:middle; font-size:10pt; line-height:1.2;">
+          Republic of the Philippines<br/>
+          Province of Misamis Occidental<br/>
+          Municipality of Tudela<br/>
+          -o0o-<br/>
+          <b style="font-size:12.5pt;">Office of the Zoning Administrator</b>
+        </td>
+        <td style="width:74px; text-align:right; vertical-align:top;">
+          ${rightLogoUri ? `<img src="${rightLogoUri}" width="66" height="66" />` : ''}
+        </td>
+      </tr>
+    </table>
+
+    <p style="margin:4pt 0;">
+      Name of Applicant: <u><b>${applicantName}</b></u> &nbsp;&nbsp;&nbsp;&nbsp;
+      Date Applied: <u><b>${dateApplied}</b></u><br/>
+      Address: <u><b>${address}</b></u>
+    </p>
+
+    <p style="font-size:10.5pt; font-weight:bold; margin:8pt 0 4pt 0;">
+      COMPUTATION OF ZONING/LOCATIONAL CLEARANCE FEES
+    </p>
+
+    <table style="width:100%; border-collapse:collapse; font-size:9.5pt;">
+      <tr style="border-bottom:1pt solid #999;">
+        <td><b>NAME OF FEE</b></td>
+        <td style="text-align:right;"><b>FEE</b></td>
+      </tr>
+      <tr><td>A. Application Fee</td><td style="text-align:right;"><b>P ${fmtPhpPlain(appFee)}</b></td></tr>
+      <tr><td>B. Inspection Fee</td><td style="text-align:right;"><b>P ${fmtPhpPlain(inspFee)}</b></td></tr>
+      <tr><td>C. Filing Fee</td><td style="text-align:right;"><b>P ${fmtPhpPlain(filingFee)}</b></td></tr>
+      <tr>
+        <td>D. Processing Fee — Building Area: <b>${areaVal}</b> sq.m. x P3.00/sq.m</td>
+        <td style="text-align:right;"><b>P ${fmtPhpPlain(processingAreaFee)}</b></td>
+      </tr>
+      <tr>
+        <td>E. Locational Clearance Fee (${category} — Cost: P ${costStr})</td>
+        <td style="text-align:right;"><b>P ${fmtPhpPlain(lcFee)}</b></td>
+      </tr>
+      <tr>
+        <td>7. Other Certification — Zoning Certification</td>
+        <td style="text-align:right;"><b>P ${fmtPhpPlain(certFee)}</b></td>
+      </tr>
+      <tr>
+        <td>8. University of the Phils. Legal Research Fee (1% of LC Fee)</td>
+        <td style="text-align:right;"><b>P ${fmtPhpPlain(upLegalFee)}</b></td>
+      </tr>
+      <tr style="border-top:1.5pt solid #000;">
+        <td style="text-align:right;"><b>TOTAL FEES:</b></td>
+        <td style="text-align:right;"><b>P ${fmtPhpPlain(totalFees)}</b></td>
+      </tr>
+    </table>
+
+    <table style="width:100%; border-collapse:collapse; margin-top:26pt;">
+      <tr>
+        <td style="width:55%;"></td>
+        <td style="width:45%; text-align:center;">
+          <div style="text-align:left; margin-bottom:22pt;">Prepared by:</div>
+          <div style="font-weight:bold; text-transform:uppercase;">${escapeHtml(data.signatoryName)}</div>
+          <div style="font-style:italic;">${escapeHtml(data.signatoryTitle)}</div>
+        </td>
+      </tr>
+    </table>
+  </div>
+</body>
+</html>`.trim();
+
+  const blob = new Blob(['\ufeff', html], { type: 'application/msword' });
+  const url = URL.createObjectURL(blob);
+  const slug = (data.applicantName || 'Applicant').trim().replace(/[^a-zA-Z0-9_-]+/g, '_');
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = `Fee_Computation_${slug || 'Sheet'}.doc`;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
