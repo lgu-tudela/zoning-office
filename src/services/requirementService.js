@@ -1,7 +1,6 @@
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import { DOCUMENT_TYPES } from '../config/site';
 
-// NOTE: confirm these two table names against src/services/catalogService.js
 const REQUIREMENTS_TABLE = 'requirements';
 const SERVICES_TABLE = 'services';
 
@@ -21,19 +20,6 @@ const slugify = (text) =>
     .replace(/(^_|_$)/g, '')
     .slice(0, 60);
 
-/**
- * Returns the documentary requirements an applicant must see for a service.
- *
- * - Matches the selected service by service_name (e.g. "Zoning / Locational Clearance").
- * - Includes requirements assigned to that service AND "General / All Services"
- *   (service_id is null).
- * - Only is_active requirements are shown; is_required decides mandatory vs optional.
- * - If NO requirements exist in the database for this service at all, the built-in
- *   checklist is used (same behaviour the admin page describes).
- *
- * Each item's `key` is a readable slug of the requirement name, so
- * applicationService.js can keep saving it as document_type without changes.
- */
 export async function fetchActiveRequirements(serviceName) {
   if (!isSupabaseConfigured || !supabase) return builtInRequirements();
 
@@ -44,9 +30,7 @@ export async function fetchActiveRequirements(serviceName) {
 
   const service = (services || []).find((s) => s.service_name === serviceName);
 
-  let query = supabase
-    .from(REQUIREMENTS_TABLE)
-    .select('id, service_id, requirement_name, description, sub_items, is_required, is_active, sort_order, created_at');
+  let query = supabase.from(REQUIREMENTS_TABLE).select('*');
 
   query = service
     ? query.or(`service_id.eq.${service.id},service_id.is.null`)
