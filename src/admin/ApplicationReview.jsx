@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { ArrowLeft, FileText, ExternalLink, Save, History, FileBadge } from 'lucide-react';
+import { ArrowLeft, FileText, ExternalLink, Save, History, FileBadge, Printer } from 'lucide-react';
 import Card from '../components/common/Card';
 import Button from '../components/common/Button';
 import FormInput from '../components/common/FormInput';
@@ -118,12 +118,20 @@ export default function ApplicationReview() {
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           <span>Back to Applications</span>
         </Link>
-        <Link to={`/admin/certificates?appId=${details.application.id}`}>
-          <Button variant="accent" size="sm">
-            <FileBadge className="h-4 w-4" aria-hidden="true" />
-            <span>Generate Official Certificate / Clearance</span>
-          </Button>
-        </Link>
+        <div className="flex flex-wrap gap-2">
+          <Link to={`/admin/fee-computation?appId=${details.application.id}`}>
+            <Button variant="secondary" size="sm">
+              <Printer className="h-4 w-4" aria-hidden="true" />
+              <span>Print Fee Computation Sheet</span>
+            </Button>
+          </Link>
+          <Link to={`/admin/certificates?appId=${details.application.id}`}>
+            <Button variant="accent" size="sm">
+              <FileBadge className="h-4 w-4" aria-hidden="true" />
+              <span>Generate Official Certificate / Clearance</span>
+            </Button>
+          </Link>
+        </div>
       </div>
 
       {error && (
