@@ -71,7 +71,7 @@ export default function FeeComputationTemplate({ data, computation }) {
       </header>
 
       {/* Applicant Details */}
-      <div className="mt-4 space-y-1 text-[11.5px]">
+      <div className="mt-8 space-y-1 text-[11.5px]">
         <div className="flex flex-wrap justify-between gap-2">
           <p className="flex-1 min-w-[260px]">
             Name of Applicant:{' '}
