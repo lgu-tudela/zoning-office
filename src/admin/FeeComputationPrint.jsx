@@ -9,6 +9,7 @@ import FeeComputationTemplate from '../components/certificates/FeeComputationTem
 import {
   DEFAULT_FEE_RULES,
   PROJECT_CATEGORIES,
+  ESTIMATED_COST_PER_SQM,
   estimatedProjectCostFromArea,
 } from '../config/fees';
 import { DEFAULT_SIGNATORY } from '../config/certificateTemplates';
@@ -49,13 +50,27 @@ export default function FeeComputationPrint() {
     projectCategory: PROJECT_CATEGORIES[0],
     baseCategoryForAlteration: BASE_ALTERATION_CATEGORIES[0],
     buildingArea: '80',
+
+    // Multiplier settings
+    useDefaultMultiplier: true,
+    customMultiplier: '',
+
     includeGeneralFees: true,
     includeUpLegalResearch: true,
     signatoryName: DEFAULT_SIGNATORY.name,
     signatoryTitle: DEFAULT_SIGNATORY.title,
   });
 
-  // Always load the active fee rules from Supabase when available.
+  // Determine which multiplier to use.
+  const activeMultiplier = useMemo(() => {
+    if (form.useDefaultMultiplier) {
+      return ESTIMATED_COST_PER_SQM;
+    }
+
+    return Math.max(0, Number(form.customMultiplier) || 0);
+  }, [form.useDefaultMultiplier, form.customMultiplier]);
+
+  // Load active fee rules from Supabase when available.
   useEffect(() => {
     fetchActiveFeeRules()
       .then((activeRules) => {
@@ -104,22 +119,27 @@ export default function FeeComputationPrint() {
       });
   }, [appId]);
 
-  // Automatically calculate project cost using ₱15,000 per square meter.
+  // Calculate project cost using the selected multiplier.
   const projectCost = useMemo(
-    () => estimatedProjectCostFromArea(form.buildingArea),
-    [form.buildingArea]
+    () =>
+      estimatedProjectCostFromArea(
+        form.buildingArea,
+        activeMultiplier
+      ),
+    [form.buildingArea, activeMultiplier]
   );
 
-  // Include the computed project cost in the form passed to exports.
+  // Include computed project cost in the form passed to exports.
   const exportForm = useMemo(
     () => ({
       ...form,
       projectCost: String(projectCost),
+      costMultiplier: String(activeMultiplier),
     }),
-    [form, projectCost]
+    [form, projectCost, activeMultiplier]
   );
 
-  // Calculate fees using the same calculator and rules from fees.js.
+  // Calculate fees using the same calculator and rules.
   const computation = useMemo(
     () =>
       calculateEstimatedFees({
@@ -144,6 +164,7 @@ export default function FeeComputationPrint() {
 
   return (
     <div className="space-y-6 print:space-y-0">
+      {/* Page Header */}
       <div className="flex flex-wrap items-center justify-between gap-4 no-print">
         <div>
           <h1 className="text-2xl font-bold text-slate-900 flex items-center gap-2">
@@ -179,6 +200,7 @@ export default function FeeComputationPrint() {
         </div>
       </div>
 
+      {/* Word Export Option */}
       <div className="flex justify-end no-print">
         <label className="inline-flex items-center gap-2 text-xs text-slate-600 cursor-pointer">
           <input
@@ -264,22 +286,65 @@ export default function FeeComputationPrint() {
             }
           />
 
-          {/* Automatically computed project cost */}
-          <div className="rounded-lg border border-slate-200 bg-slate-50 p-3 space-y-1">
-            <p className="text-xs font-medium text-slate-600">
-              Estimated Project Cost
+          {/* Multiplier Settings */}
+          <div className="rounded-lg border border-slate-200 p-3 space-y-3">
+            <p className="text-sm font-semibold text-slate-800">
+              Estimated Cost Multiplier
             </p>
 
-            <p className="text-xl font-bold text-forest-700">
-              {formatPeso(projectCost)}
-            </p>
+            <label className="flex items-center gap-2 text-sm cursor-pointer">
+              <input
+                type="checkbox"
+                checked={form.useDefaultMultiplier}
+                onChange={(e) =>
+                  setForm({
+                    ...form,
+                    useDefaultMultiplier: e.target.checked,
+                  })
+                }
+                className="h-4 w-4 rounded border-slate-300 text-forest-700"
+              />
 
-            <p className="text-xs text-slate-500">
-              {Number(form.buildingArea || 0).toLocaleString('en-PH')} sq.m.
-              × ₱15,000 per sq.m.
-            </p>
+              <span>
+                Use default multiplier (₱
+                {ESTIMATED_COST_PER_SQM.toLocaleString('en-PH')}/sq.m.)
+              </span>
+            </label>
+
+            {!form.useDefaultMultiplier && (
+              <FormInput
+                label="Custom Multiplier (₱ per sq.m.)"
+                name="fee_custom_multiplier"
+                type="number"
+                min="0"
+                value={form.customMultiplier}
+                onChange={(e) =>
+                  setForm({
+                    ...form,
+                    customMultiplier: e.target.value,
+                  })
+                }
+                placeholder="Enter custom multiplier"
+              />
+            )}
+
+            <div className="rounded-md bg-slate-50 p-3 space-y-1">
+              <p className="text-xs font-medium text-slate-600">
+                Estimated Project Cost
+              </p>
+
+              <p className="text-xl font-bold text-forest-700">
+                {formatPeso(projectCost)}
+              </p>
+
+              <p className="text-xs text-slate-500">
+                {Number(form.buildingArea || 0).toLocaleString('en-PH')} sq.m.
+                × {formatPeso(activeMultiplier)} per sq.m.
+              </p>
+            </div>
           </div>
 
+          {/* Additional Fee Options */}
           <div className="space-y-2 text-xs">
             <label className="flex items-center gap-2 cursor-pointer">
               <input
@@ -319,6 +384,7 @@ export default function FeeComputationPrint() {
             </label>
           </div>
 
+          {/* Signatory */}
           <div className="grid grid-cols-2 gap-3">
             <FormInput
               label="Prepared By (Name)"
